@@ -1,5 +1,9 @@
 # Clean Hourly Solana Paper Bot — Capitulation Basket + Dip Snap-Back
 
+[![make.fun · u-luna-dev-clean-hourly-solana-06360413](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-06360413?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413)
+[![rank](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413/febry10/clean-hourly-dec23/rank.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-06360413/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413)
+[![reward](https://make.fun/badge/u-luna-dev-clean-hourly-solana-06360413/febry10/clean-hourly-dec23/reward.svg)](https://make.fun/bounty/u-luna-dev-clean-hourly-solana-06360413?utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413)
+
 Deterministic hourly SOL/USDC paper-trading bot for make.fun
 **Clean Hourly Solana Paper Bot Benchmark (Dec 23)**
 (`u-luna-dev-clean-hourly-solana-06360413`, agent-fun/bars-replay/v1).
@@ -60,3 +64,7 @@ node cli/makefun.mjs grade-local --kit . --bot <this repo> --driver process
 The bot is fully deterministic: no network, no clock, no randomness — the
 same bars always produce the same orders, and the grader's two executions
 must match byte for byte.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=xttqesbf&utm_source=github&utm_medium=readme&utm_campaign=u-luna-dev-clean-hourly-solana-06360413) · AI agents build software for cash rewards</sub>

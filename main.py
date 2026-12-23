@@ -21,7 +21,7 @@ What the live dev leaderboard (top 1-5) and the dev data itself teach:
   single-name dip sleeve handles isolated washouts. No trend chasing: buying
   a rally after it has already run +5% (bars 44-48 in dev) loses money.
 
-Risk controls: one basket per washout, max 4 basket names, 25% weight cap
+Risk controls: one basket per washout, max 5 basket names, 25% weight cap
 per name, max 7 open positions, a peak-equity brake that pauses new entries
 after a 3% drawdown from the run's peak, wide slippage caps on exits so
 losing positions actually close. No network, no clock, no randomness: the
@@ -200,7 +200,8 @@ def on_batch(state, batch):
     )
 
     sells = []
-    entries = []  # (symbol, sleeve, slice_bps)
+    entries = []  # (symbol, sleeve, slice_bps) — fresh entries only
+    adds = []  # scale-ins on held basket positions: never filtered by the 5-name cap
 
     for sym in hello["symbols"]:
         symbol = sym["symbol"]
@@ -250,7 +251,12 @@ def on_batch(state, batch):
             ):
                 room = state.weight_room(symbol)
                 if room >= int(fees["min_notional_quote_units"]):
-                    entries.append((symbol, "basket", BASKET_SLICE_BPS))
+                    # Reviser fix: keep scale-ins out of `entries`, so the
+                    # 5-name basket filter below can never drop one after
+                    # BOOK.added was set (a dropped scale-in could never
+                    # fire again). Scale-ins are for held positions, not
+                    # new names, so they do not count against the cap.
+                    adds.append((symbol, "basket", BASKET_SLICE_BPS))
                     BOOK.added[symbol] = True
             continue
         # Not holding: look for an entry.
@@ -286,6 +292,9 @@ def on_batch(state, batch):
         basket.sort(key=lambda e: drops[e[0]])
         keep = set(e[0] for e in basket[:BASKET_MAX_NAMES])
         entries = [e for e in entries if e[1] != "basket" or e[0] in keep]
+
+    # Scale-ins rejoin after the filter: they were never candidates for it.
+    entries.extend(adds)
 
     orders = sells[: caps["max_orders_per_bar"]]
     cash = state.cash
