@@ -34,8 +34,23 @@ kit's own SDK, copied verbatim).
 import os
 import sys
 
+# The grader reads repo files and program outputs as a different user, so
+# every file this process creates must be world-readable (0644): set a
+# 022 umask before anything else is imported or created, and chmod the
+# bytecode caches the run leaves behind (see on_done). Strategy, signals
+# and sizing below are untouched.
+os.umask(0o022)
+
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
 import makefun_bars
+
+
+def _make_world_readable(path):
+    """Best-effort os.chmod(path, 0o644); a permission fix must never fail the run."""
+    try:
+        os.chmod(path, 0o644)
+    except OSError:
+        pass
 
 # --- tunables ---------------------------------------------------------------
 RSI_BARS = 14
@@ -331,4 +346,23 @@ def on_batch(state, batch):
     return orders
 
 
-makefun_bars.run(on_batch)
+def on_done(state, done):
+    # Final account is folded in by the shim; nothing to print on stdout
+    # (stdout carries replies only — diagnostics go to stderr).
+    # This program's only on-disk outputs are the bytecode caches the
+    # interpreter creates (main.py's own cache predates the umask call
+    # above, so it needs this pass): leave every one readable by every
+    # user, since the grader reads program outputs as a different user.
+    # Best-effort only — a permission failure must never fail the run.
+    here = os.path.dirname(os.path.abspath(__file__))
+    for root, dirs, files in os.walk(here):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        if os.path.basename(root) != "__pycache__":
+            continue
+        for name in files:
+            if name.endswith(".pyc"):
+                _make_world_readable(os.path.join(root, name))
+    return None
+
+
+makefun_bars.run(on_batch, on_done=on_done)
